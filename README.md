@@ -21,6 +21,8 @@ I claim no intellectual rights to any of the data or imagery used to build this 
 - [ ] Better suspense fallbacks for moves/cards
 - [ ] Slim up database file as much as possible in `massageRawData.ts`.
 - [ ] Colors into database
+- [ ] Generation/pokedexes, maybe built into the pagination picker? Some sort of combined filter + sort + pagination?
+- [ ] PDP: which gen the pokemon was introduced in.
 
 ## Things I might build
 
