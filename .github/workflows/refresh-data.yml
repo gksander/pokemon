@@ -35,10 +35,7 @@ jobs:
       # - The workflow artifact is named `pokeapi.sqlite3`, and the database file is named `db.sqlite3` (this is handled upstream in pokeapi).
       # - We want the raw data to live in `./data/pokeapi-raw.sqlite3`
       - name: Pull database from GitHub actions artifacts
-        run: |
-          RUN_ID=$(gh run list -L 1 -R gksander/pokeapi --json databaseId -q '.[0].databaseId')
-          gh run download $RUN_ID -R gksander/pokeapi -n pokeapi.sqlite3
-          mv db.sqlite3 ./data/pokeapi-raw.sqlite3
+        run: yarn db:refreshRawData
 
       - name: Massage raw data
         run: yarn db:massageRawData

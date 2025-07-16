@@ -12,7 +12,7 @@
     "images:scrape": "node scripts/scrape-images.ts",
     "images:resize": "node scripts/resize-pokemon-images.ts",
     "generate:data": "node scripts/generateData.ts",
-    "pull:database": "TODO: grab raw sqlite file from github",
+    "db:refreshRawData": "RUN_ID=$(gh run list -L 1 -R gksander/pokeapi --json databaseId -q '.[0].databaseId') && gh run download $RUN_ID -R gksander/pokeapi -n pokeapi.sqlite3 && mv db.sqlite3 ./data/pokeapi-raw.sqlite3",
     "db:massageRawData": "node ./scripts/massageRawData.ts",
     "refresh:cards": "node scripts/refreshCardData.ts"
   },

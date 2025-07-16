@@ -19,6 +19,9 @@ async function main() {
 
   const db = new sqlite3.Database(newFilePath);
 
+  /**
+   * Prisma doesn't support boolean columns in SQLite, so we need to convert to int for columns we need to query on.
+   */
   await boolToInt({
     tableName: "pokemon_v2_pokemon",
     columnName: "is_default",
@@ -26,6 +29,23 @@ async function main() {
   await boolToInt({
     tableName: "pokemon_v2_pokemonspecies",
     columnName: "is_baby",
+  });
+
+  // Drop some tables that are fat and we're not using
+  await dropTable("pokemon_v2_pokemonsprites");
+  await dropTable("pokemon_v2_pokemonspeciesflavortext");
+  await dropTable("pokemon_v2_itemflavortext");
+  await dropTable("pokemon_v2_moveflavortext");
+
+  // And then vacuum the database to reclaim space
+  await new Promise<void>((resolve, reject) => {
+    db.exec("VACUUM;", (err) => {
+      if (err) {
+        reject(new Error(`Failed to vacuum database: ${err.message}`));
+      } else {
+        resolve();
+      }
+    });
   });
 
   async function boolToInt({
@@ -59,6 +79,10 @@ async function main() {
         RENAME COLUMN ${columnName}_int TO ${columnName};
       `,
     );
+  }
+
+  async function dropTable(tableName: string) {
+    await dbRun(`DROP TABLE IF EXISTS ${tableName};`);
   }
 
   // Promisify db.run
