@@ -332,3 +332,4 @@ const TYPE_SVG_MAP: Record<
     </svg>
   ),
 };
+

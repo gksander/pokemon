@@ -1,50 +1,50 @@
-import * as cheerio from "cheerio";
-import axios from "axios";
-import * as fs from "node:fs";
-import path from "node:path";
+import * as cheerio from 'cheerio'
+import axios from 'axios'
+import * as fs from 'node:fs'
+import path from 'node:path'
 
 const startUrl =
-  "https://archives.bulbagarden.net/wiki/Category:Ken_Sugimori_Pok%C3%A9mon_artwork";
+  'https://archives.bulbagarden.net/wiki/Category:Ken_Sugimori_Pok%C3%A9mon_artwork'
 
 async function grab() {
-  const links: string[] = [];
+  const links: string[] = []
 
-  let count = 0;
+  let count = 0
   async function grabLinks(url: string) {
-    count++;
+    count++
     // if (count > 3) {
     //   return;
     // }
 
-    console.log(`Grabbing ${count}...`);
+    console.log(`Grabbing ${count}...`)
 
-    const response = await axios.get(url);
-    const $ = cheerio.load(response.data);
+    const response = await axios.get(url)
+    const $ = cheerio.load(response.data)
 
     const newLinks = $("a[href^='/wiki/']")
-      .map((i, el) => $(el).attr("href"))
+      .map((_i, el) => $(el).attr('href'))
       .get()
-      .map((path) => new URL(path, url).toString());
+      .map((path) => new URL(path, url).toString())
 
-    links.push(...newLinks);
+    links.push(...newLinks)
 
-    const nextLink = $("a:contains('next page')").attr("href");
+    const nextLink = $("a:contains('next page')").attr('href')
     if (!nextLink) {
-      return;
+      return
     }
 
-    await grabLinks(new URL(nextLink, url).toString());
+    await grabLinks(new URL(nextLink, url).toString())
   }
 
-  await grabLinks(startUrl);
+  await grabLinks(startUrl)
 
   // Could filter this, idk
-  const relevantLinks = [...new Set(links)];
+  const relevantLinks = [...new Set(links)]
 
   fs.writeFileSync(
-    path.resolve(process.cwd(), "scripts/image-scraping/links.txt"),
-    relevantLinks.join("\n"),
-  );
+    path.resolve(process.cwd(), 'scripts/image-scraping/links.txt'),
+    relevantLinks.join('\n'),
+  )
 }
 
-grab();
+grab()

@@ -1,7 +1,6 @@
-import * as React from "react";
-import { type SVGProps } from "react";
+import { type SVGProps } from 'react'
 
-type PokeballProps = SVGProps<SVGSVGElement>;
+type PokeballProps = SVGProps<SVGSVGElement>
 
 export function Pokeball(props: PokeballProps) {
   return (
@@ -19,5 +18,5 @@ export function Pokeball(props: PokeballProps) {
       />
       <circle cx="162.366" cy="163" r="38" className="fill-current" />
     </svg>
-  );
+  )
 }

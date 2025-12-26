@@ -1,10 +1,7 @@
-"use client";
-
-import { AppLink } from "@/components/AppLink";
-import { ImageWithFallback } from "@/components/ImageWithFallback";
-import { Pokeball } from "@/components/Pokeball";
-import { TypeIcon } from "@/components/TypeIcon";
-import { Button } from "@/components/ui/button";
+import { ImageWithFallback } from '@/components/ImageWithFallback'
+import { Pokeball } from '@/components/Pokeball'
+import { TypeIcon } from '@/components/TypeIcon'
+import { Button } from '@/components/ui/button'
 import {
   CommandDialog,
   CommandEmpty,
@@ -12,7 +9,7 @@ import {
   CommandInput,
   CommandItem,
   CommandList,
-} from "@/components/ui/command";
+} from '@/components/ui/command'
 import {
   NavigationMenu,
   NavigationMenuContent,
@@ -20,51 +17,50 @@ import {
   NavigationMenuLink,
   NavigationMenuList,
   NavigationMenuTrigger,
-} from "@/components/ui/navigation-menu";
-import { TYPE_COLORS } from "@/consts";
-import { URLS } from "@/urls";
-import type { PokemonSearchItem, TypeSearchItem } from "@/utils/search";
-import { Layers2, Swords, CreditCard, Info } from "lucide-react";
-import { useRouter } from "next/navigation";
-import type { PropsWithChildren } from "react";
-import * as React from "react";
+} from '@/components/ui/navigation-menu'
+import { TYPE_COLORS } from '@/consts'
+import type { PokemonSearchItem, TypeSearchItem } from '@/utils/search'
+import { Layers2, Swords, CreditCard, Info } from 'lucide-react'
+import { useNavigate, Link } from '@tanstack/react-router'
+import type { PropsWithChildren } from 'react'
+import * as React from 'react'
 type Props = {
-  allPokemon: PokemonSearchItem[];
-  allTypes: TypeSearchItem[];
-};
+  allPokemon: PokemonSearchItem[]
+  allTypes: TypeSearchItem[]
+}
 
 export function Header({ allPokemon, allTypes }: Props) {
-  const [isSearchOpen, setIsSearchOpen] = React.useState(false);
-  const router = useRouter();
+  const [isSearchOpen, setIsSearchOpen] = React.useState(false)
+  const navigate = useNavigate()
 
   // Open on cmd+k
   React.useEffect(() => {
-    const controller = new AbortController();
+    const controller = new AbortController()
     document.addEventListener(
-      "keydown",
+      'keydown',
       (event) => {
-        if (event.key === "k" && (event.metaKey || event.ctrlKey)) {
-          event.preventDefault();
-          setIsSearchOpen((open) => !open);
+        if (event.key === 'k' && (event.metaKey || event.ctrlKey)) {
+          event.preventDefault()
+          setIsSearchOpen((open) => !open)
         }
       },
       {
         signal: controller.signal,
       },
-    );
+    )
 
     return function cleanup() {
-      controller.abort();
-    };
-  }, []);
+      controller.abort()
+    }
+  }, [])
 
   return (
     <React.Fragment>
       <Button asChild>
-        <AppLink href={URLS.home()}>
+        <Link to="/">
           <Pokeball className="w-4 h-4" />
           <span className="hidden sm:block">Pokémon</span>
-        </AppLink>
+        </Link>
       </Button>
 
       <div className="flex gap-2 flex-grow justify-end">
@@ -84,16 +80,16 @@ export function Header({ allPokemon, allTypes }: Props) {
               <NavigationMenuTrigger>More</NavigationMenuTrigger>
               <NavigationMenuContent>
                 <ul className="w-[240px]">
-                  <LinkItem href={URLS.types()} title="Types">
+                  <LinkItem to="/types" title="Types">
                     Learn more about Pokemon types
                   </LinkItem>
-                  <LinkItem href={URLS.moves()} title="Moves">
+                  <LinkItem to="/moves" title="Moves">
                     Learn more about Pokemon moves
                   </LinkItem>
-                  <LinkItem href={URLS.cards()} title="Cards">
+                  <LinkItem to="/cards" title="Cards">
                     View Pokémon trading cards
                   </LinkItem>
-                  <LinkItem href={URLS.about()} title="About">
+                  <LinkItem to="/about" title="About">
                     Learn about this was built
                   </LinkItem>
                 </ul>
@@ -112,7 +108,7 @@ export function Header({ allPokemon, allTypes }: Props) {
           <CommandGroup heading="Pages">
             <CommandItem
               onSelect={() => {
-                navigateTo(URLS.types());
+                navigateTo('/types')
               }}
             >
               <Layers2 className="w-4 h-4 mr-2" />
@@ -120,7 +116,7 @@ export function Header({ allPokemon, allTypes }: Props) {
             </CommandItem>
             <CommandItem
               onSelect={() => {
-                navigateTo(URLS.moves());
+                navigateTo('/moves')
               }}
             >
               <Swords className="w-4 h-4 mr-2" />
@@ -128,7 +124,7 @@ export function Header({ allPokemon, allTypes }: Props) {
             </CommandItem>
             <CommandItem
               onSelect={() => {
-                navigateTo(URLS.cards());
+                navigateTo('/cards')
               }}
             >
               <CreditCard className="w-4 h-4 mr-2" />
@@ -136,7 +132,7 @@ export function Header({ allPokemon, allTypes }: Props) {
             </CommandItem>
             <CommandItem
               onSelect={() => {
-                navigateTo(URLS.about());
+                navigateTo('/about')
               }}
             >
               <Info className="w-4 h-4 mr-2" />
@@ -149,12 +145,12 @@ export function Header({ allPokemon, allTypes }: Props) {
               <CommandItem
                 key={pokeType.name}
                 onSelect={() => {
-                  navigateTo(URLS.typeDetail({ name: pokeType.name }));
+                  navigateTo('/types/$typeName', { typeName: pokeType.name })
                 }}
                 className="flex gap-3"
               >
                 {/* @ts-expect-error this is fine */}
-                <span style={{ "--type-color": TYPE_COLORS[pokeType.name] }}>
+                <span style={{ '--type-color': TYPE_COLORS[pokeType.name] }}>
                   <TypeIcon
                     name={pokeType.name}
                     className="w-6 h-6 text-[var(--type-color)]"
@@ -171,7 +167,7 @@ export function Header({ allPokemon, allTypes }: Props) {
                 <CommandItem
                   key={pokemon.name}
                   onSelect={() => {
-                    navigateTo(URLS.pokemonDetail({ name: pokemon.name }));
+                    navigateTo('/pokemon/$pokemon', { pokemon: pokemon.name })
                   }}
                   className="flex gap-3 justify-between"
                   keywords={[`#${pokemon.speciesId}`]}
@@ -184,7 +180,7 @@ export function Header({ allPokemon, allTypes }: Props) {
                       className="w-6 h-6 object-center object-contain"
                     />
                     <span>
-                      {pokemon.display}{" "}
+                      {pokemon.display}{' '}
                       {pokemon.suffix && (
                         <span className="text-muted-foreground">
                           {pokemon.suffix}
@@ -196,32 +192,48 @@ export function Header({ allPokemon, allTypes }: Props) {
                     #{pokemon.speciesId}
                   </div>
                 </CommandItem>
-              );
+              )
             })}
           </CommandGroup>
         </CommandList>
       </CommandDialog>
     </React.Fragment>
-  );
+  )
 
-  function navigateTo(url: string) {
-    setIsSearchOpen(false);
-    router.push(url);
+  function navigateTo(to: string, params?: Record<string, string>) {
+    setIsSearchOpen(false)
+    if (params) {
+      navigate({ to, params })
+    } else {
+      navigate({ to })
+    }
   }
 }
 
 function LinkItem({
-  href,
+  to,
   onClick,
   title,
   children,
-}: PropsWithChildren<{ href?: string; onClick?: () => void; title: string }>) {
+}: PropsWithChildren<{ to?: string; onClick?: () => void; title: string }>) {
+  if (to) {
+    return (
+      <li>
+        <NavigationMenuLink asChild>
+          <Link to={to} onClick={onClick}>
+            <div className="font-medium">{title}</div>
+            <div className="text-gray-700">{children}</div>
+          </Link>
+        </NavigationMenuLink>
+      </li>
+    )
+  }
   return (
     <li>
-      <NavigationMenuLink href={href} onClick={onClick}>
+      <NavigationMenuLink onClick={onClick}>
         <div className="font-medium">{title}</div>
         <div className="text-gray-700">{children}</div>
       </NavigationMenuLink>
     </li>
-  );
+  )
 }

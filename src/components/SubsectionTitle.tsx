@@ -1,5 +1,5 @@
-import { clsx } from "clsx";
-import { type PropsWithChildren, type ReactNode } from "react";
+import { clsx } from 'clsx'
+import { type PropsWithChildren, type ReactNode } from 'react'
 
 export function SubsectionTitle({
   children,
@@ -8,8 +8,9 @@ export function SubsectionTitle({
 }: PropsWithChildren<{ className?: string; description?: ReactNode }>) {
   return (
     <div className={className}>
-      <h2 className={clsx("font-bold text-xl")}>{children}</h2>
+      <h2 className={clsx('font-bold text-xl')}>{children}</h2>
       {description && <div className="text-sm">{description}</div>}
     </div>
-  );
+  )
 }
+

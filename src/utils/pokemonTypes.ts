@@ -1,9 +1,9 @@
-import { ENGLISH_LANG_ID } from "@/consts";
-import { db } from "@/db";
+import { ENGLISH_LANG_ID } from '@/consts'
+import { prisma } from '@/db'
 
 export async function getPokemonTypeEfficacies({ typeId }: { typeId: number }) {
   const [effectiveAgainstRaw, effectiveFromRaw] = await Promise.all([
-    db.pokemon_v2_typeefficacy.findMany({
+    prisma.pokemon_v2_typeefficacy.findMany({
       where: {
         damage_type_id: {
           equals: typeId,
@@ -24,7 +24,7 @@ export async function getPokemonTypeEfficacies({ typeId }: { typeId: number }) {
           },
       },
     }),
-    db.pokemon_v2_typeefficacy.findMany({
+    prisma.pokemon_v2_typeefficacy.findMany({
       where: {
         target_type_id: {
           equals: typeId,
@@ -45,7 +45,7 @@ export async function getPokemonTypeEfficacies({ typeId }: { typeId: number }) {
           },
       },
     }),
-  ]);
+  ])
 
   const effectiveAgainst = effectiveAgainstRaw
     .filter((efficacy) => efficacy.damage_factor !== 100)
@@ -59,7 +59,7 @@ export async function getPokemonTypeEfficacies({ typeId }: { typeId: number }) {
           .pokemon_v2_typename[0].name,
       damageFactor: efficacy.damage_factor / 100,
     }))
-    .sort((a, b) => b.damageFactor - a.damageFactor);
+    .sort((a, b) => b.damageFactor - a.damageFactor)
 
   const effectiveFrom = effectiveFromRaw
     .filter((efficacy) => efficacy.damage_factor !== 100)
@@ -73,7 +73,8 @@ export async function getPokemonTypeEfficacies({ typeId }: { typeId: number }) {
           .pokemon_v2_typename[0].name,
       damageFactor: efficacy.damage_factor / 100,
     }))
-    .sort((a, b) => b.damageFactor - a.damageFactor);
+    .sort((a, b) => b.damageFactor - a.damageFactor)
 
-  return { effectiveAgainst, effectiveFrom };
+  return { effectiveAgainst, effectiveFrom }
 }
+

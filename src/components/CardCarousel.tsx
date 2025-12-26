@@ -1,53 +1,48 @@
-"use client";
-
-import { forwardRef, useImperativeHandle, useState } from "react";
-import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
-import { VisuallyHidden } from "@radix-ui/react-visually-hidden";
+import { forwardRef, useImperativeHandle, useState } from 'react'
+import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog'
 import {
   Carousel,
   CarouselContent,
   CarouselControls,
   CarouselItem,
-} from "./ui/carousel";
-import { cn } from "@/lib/utils";
-import { TCG_ASPECT_CLASS } from "@/utils/tcg";
+} from './ui/carousel'
+import { cn } from '@/lib/utils'
+import { TCG_ASPECT_CLASS } from '@/utils/tcg'
 
 export type CardCarouselProps = {
-  title: string;
-  cards: { id: string; image_large_url: string | null; name: string | null }[];
-};
+  title: string
+  cards: { id: string; image_large_url: string | null; name: string | null }[]
+}
 
 export type CardCarouselHandle = {
-  openDialog: (initialIndex?: number) => void;
-  closeDialog: () => void;
-};
+  openDialog: (initialIndex?: number) => void
+  closeDialog: () => void
+}
 
 export const CardCarousel = forwardRef<CardCarouselHandle, CardCarouselProps>(
   ({ title, cards }, ref) => {
     const [dialogState, setDialogState] = useState({
       isOpen: false,
       initialIndex: 0,
-    });
+    })
 
     useImperativeHandle(ref, () => ({
       openDialog: (initialIndex = 0) => {
-        setDialogState({ isOpen: true, initialIndex });
+        setDialogState({ isOpen: true, initialIndex })
       },
       closeDialog: () => {
-        setDialogState((prev) => ({ ...prev, isOpen: false }));
+        setDialogState((prev) => ({ ...prev, isOpen: false }))
       },
-    }));
+    }))
 
     return (
       <Dialog
         open={dialogState.isOpen}
         onOpenChange={(isOpen) => {
-          setDialogState((prev) => ({ ...prev, isOpen }));
+          setDialogState((prev) => ({ ...prev, isOpen }))
         }}
       >
-        <VisuallyHidden asChild>
-          <DialogTitle>{title}</DialogTitle>
-        </VisuallyHidden>
+        <DialogTitle className="sr-only">{title}</DialogTitle>
         <DialogContent className="p-0 overflow-hidden">
           <Carousel
             opts={{ startIndex: dialogState.initialIndex }}
@@ -57,9 +52,9 @@ export const CardCarousel = forwardRef<CardCarouselHandle, CardCarouselProps>(
               {cards.map((card) => (
                 <CarouselItem key={card.id} className="overflow-hidden">
                   <img
-                    src={card.image_large_url ?? ""}
-                    alt={card.name ?? ""}
-                    className={cn("w-full", TCG_ASPECT_CLASS)}
+                    src={card.image_large_url ?? ''}
+                    alt={card.name ?? ''}
+                    className={cn('w-full', TCG_ASPECT_CLASS)}
                     loading="lazy"
                   />
                 </CarouselItem>
@@ -71,8 +66,9 @@ export const CardCarousel = forwardRef<CardCarouselHandle, CardCarouselProps>(
           </Carousel>
         </DialogContent>
       </Dialog>
-    );
+    )
   },
-);
+)
 
-CardCarousel.displayName = "CardCarousel";
+CardCarousel.displayName = 'CardCarousel'
+

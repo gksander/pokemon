@@ -1,5 +1,3 @@
-"use client";
-
 import useEmblaCarousel, {
   type UseEmblaCarouselType,
 } from "embla-carousel-react";
@@ -214,3 +212,4 @@ export {
   CarouselItem,
   type CarouselApi,
 };
+

@@ -1,29 +1,23 @@
-import { PrismaClient } from '@prisma/client';
-import path from 'path';
+import { PrismaClient } from './generated/prisma/client.js'
+import * as path from 'node:path'
+
+import { PrismaLibSql } from '@prisma/adapter-libsql'
+
+const adapter = new PrismaLibSql(
+  {
+    url: 'file:' + path.resolve(process.cwd(), 'data', 'pokeapi.sqlite3'),
+  },
+  {
+    timestampFormat: 'unixepoch-ms',
+  },
+)
 
 declare global {
-  // eslint-disable-next-line no-var
-  var cachedPrisma: PrismaClient;
+  var __prisma: PrismaClient | undefined
 }
 
-// Workaround to find the db file in production
-const filePath = path.join(process.cwd(), 'data/pokeapi.sqlite3');
-const config = {
-  datasources: {
-    db: {
-      url: 'file:' + filePath,
-    },
-  },
-};
+export const prisma = globalThis.__prisma || new PrismaClient({ adapter })
 
-let prisma: PrismaClient;
-if (process.env.NODE_ENV === 'production') {
-  prisma = new PrismaClient(config);
-} else {
-  if (!global.cachedPrisma) {
-    global.cachedPrisma = new PrismaClient(config);
-  }
-  prisma = global.cachedPrisma;
+if (process.env.NODE_ENV !== 'production') {
+  globalThis.__prisma = prisma
 }
-
-export const db = prisma;

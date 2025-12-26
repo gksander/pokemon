@@ -1,24 +1,21 @@
-"use client";
-
-import { AppLink } from "@/components/AppLink";
-import { ImageWithFallback } from "@/components/ImageWithFallback";
-import { TypeBadge } from "@/components/TypeBadge";
-import { URLS } from "@/urls";
-import { getPokemonColors } from "@/utils/getPokemonColors";
-import clsx from "clsx";
-import { CardBanner } from "./CardBanner";
+import { ImageWithFallback } from '@/components/ImageWithFallback'
+import { TypeBadge } from '@/components/TypeBadge'
+import { getPokemonColors } from '@/utils/getPokemonColors'
+import clsx from 'clsx'
+import { Link } from '@tanstack/react-router'
+import { CardBanner } from './CardBanner'
 
 type Props = {
-  speciesId?: number;
-  name: string;
-  speciesName: string;
-  formName?: string;
-  types: { name: string; displayName: string }[];
-  isLink?: boolean;
-  isLarge?: boolean;
-  className?: string;
-  noViewTransition?: boolean;
-};
+  speciesId?: number
+  name: string
+  speciesName: string
+  formName?: string
+  types: { name: string; displayName: string }[]
+  isLink?: boolean
+  isLarge?: boolean
+  className?: string
+  noViewTransition?: boolean
+}
 
 export function PokeCard({
   speciesId: id,
@@ -31,29 +28,30 @@ export function PokeCard({
   className,
   noViewTransition,
 }: Props) {
-  const { lightVibrant } = getPokemonColors(name);
+  const { lightVibrant } = getPokemonColors(name)
 
   return (
     <div
       className={clsx(
-        "@container rounded-xl drop-border flex flex-col gap-4 w-full aspect-square relative bg-gradient-to-b from-[var(--poke-bg)] from-10% via-80% via-card-background/75 to-card-background p-3 pt-4",
-        isLink && "interactive",
+        '@container rounded-xl drop-border flex flex-col gap-4 w-full aspect-square relative bg-gradient-to-b from-[var(--poke-bg)] from-10% via-80% via-card-background/75 to-card-background p-3 pt-4',
+        isLink && 'interactive',
         className,
       )}
       style={{
         // @ts-expect-error this is fine
-        "--poke-bg": lightVibrant,
+        '--poke-bg': lightVibrant,
         viewTransitionName: noViewTransition ? undefined : `poke-card-${name}`,
       }}
     >
       {id && (
-        <CardBanner size="large">#{String(id).padStart(3, "0")}</CardBanner>
+        <CardBanner size="large">#{String(id).padStart(3, '0')}</CardBanner>
       )}
 
       {isLink && (
-        <AppLink
+        <Link
           className="absolute inset-0 z-1"
-          href={URLS.pokemonDetail({ name })}
+          to="/pokemon/$pokemon"
+          params={{ pokemon: name }}
         />
       )}
 
@@ -67,12 +65,12 @@ export function PokeCard({
       </div>
 
       <div className="shrink-0">
-        <div className={clsx("relative", isLarge ? "mb-2" : "mb-1")}>
+        <div className={clsx('relative', isLarge ? 'mb-2' : 'mb-1')}>
           {formName && (
             <div
               className={clsx(
-                "absolute  text-muted-foreground",
-                isLarge ? "text-lg -top-[1.2rem]" : "text-sm -top-[1rem]",
+                'absolute  text-muted-foreground',
+                isLarge ? 'text-lg -top-[1.2rem]' : 'text-sm -top-[1rem]',
               )}
             >
               {formName}
@@ -80,9 +78,9 @@ export function PokeCard({
           )}
           <div
             className={clsx(
-              "font-black tracking-wider text-2xl @min-[300px]:text-3xl",
-              isLarge && "text-3xl @min-[200px]:text-4xl @min-[300px]:text-5xl",
-              formName ? "leading-none" : "",
+              'font-black tracking-wider text-2xl @min-[300px]:text-3xl',
+              isLarge && 'text-3xl @min-[200px]:text-4xl @min-[300px]:text-5xl',
+              formName ? 'leading-none' : '',
             )}
           >
             {speciesName}
@@ -94,11 +92,11 @@ export function PokeCard({
             <TypeBadge
               key={t.name}
               {...t}
-              size={isLarge ? "default" : "small"}
+              size={isLarge ? 'default' : 'small'}
             />
           ))}
         </div>
       </div>
     </div>
-  );
+  )
 }

@@ -40,3 +40,4 @@ export const EXCLUDED_POKEMON_IDS = [
   10270,
   10271,
 ];
+

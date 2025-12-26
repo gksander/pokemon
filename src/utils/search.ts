@@ -1,15 +1,23 @@
-import { ENGLISH_LANG_ID, EXCLUDED_POKEMON_IDS, MAX_TYPE_ID } from "@/consts";
-import { db } from "@/db";
+import { createServerFn } from '@tanstack/react-start'
+import { ENGLISH_LANG_ID, EXCLUDED_POKEMON_IDS, MAX_TYPE_ID } from '@/consts'
+import { prisma } from '@/db'
 
-export async function getItemsForSearch() {
+let _cachedItems: {
+  allPokemon: PokemonSearchItem[]
+  allTypes: TypeSearchItem[]
+} | null = null
+
+export const getItemsForSearch = createServerFn({
+  method: 'GET',
+}).handler(async () => {
   if (_cachedItems) {
-    return _cachedItems;
+    return _cachedItems
   }
 
-  const allPokemon: PokemonSearchItem[] = await db.pokemon_v2_pokemon
+  const allPokemon: PokemonSearchItem[] = await prisma.pokemon_v2_pokemon
     .findMany({
       orderBy: {
-        pokemon_species_id: "asc",
+        pokemon_species_id: 'asc',
       },
       where: {
         NOT: { id: { in: EXCLUDED_POKEMON_IDS } },
@@ -42,10 +50,10 @@ export async function getItemsForSearch() {
       pokemon.map((p) => {
         const speciesName =
           p.pokemon_v2_pokemonspecies?.pokemon_v2_pokemonspeciesname?.[0]
-            ?.name ?? p.pokemon_v2_pokemonspecies!.name;
+            ?.name ?? p.pokemon_v2_pokemonspecies!.name
         const formName =
-          p.pokemon_v2_pokemonform[0]?.pokemon_v2_pokemonformname?.[0]?.name;
-        const speciesId = p.pokemon_species_id!;
+          p.pokemon_v2_pokemonform[0]?.pokemon_v2_pokemonformname?.[0]?.name
+        const speciesId = p.pokemon_species_id!
 
         return {
           id: p.id,
@@ -53,11 +61,11 @@ export async function getItemsForSearch() {
           name: p.name,
           display: speciesName,
           suffix: !p.is_default && formName ? ` (${formName})` : undefined,
-        };
+        }
       }),
-    );
+    )
 
-  const allTypes: TypeSearchItem[] = await db.pokemon_v2_type
+  const allTypes: TypeSearchItem[] = await prisma.pokemon_v2_type
     .findMany({
       where: {
         id: {
@@ -77,23 +85,18 @@ export async function getItemsForSearch() {
         name: pokeType.name,
         display: pokeType.pokemon_v2_typename[0]!.name,
       })),
-    );
+    )
 
-  _cachedItems = { allPokemon, allTypes };
+  _cachedItems = { allPokemon, allTypes }
 
-  return { allPokemon, allTypes };
-}
-
-let _cachedItems: {
-  allPokemon: PokemonSearchItem[];
-  allTypes: TypeSearchItem[];
-} | null = null;
+  return { allPokemon, allTypes }
+})
 
 export type PokemonSearchItem = {
-  id: number;
-  name: string;
-  display: string;
-  suffix?: string;
-  speciesId: number;
-};
-export type TypeSearchItem = { name: string; display: string };
+  id: number
+  name: string
+  display: string
+  suffix?: string
+  speciesId: number
+}
+export type TypeSearchItem = { name: string; display: string }

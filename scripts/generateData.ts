@@ -1,40 +1,38 @@
-// @ts-expect-error this is fine
-import { EXCLUDED_POKEMON_IDS } from "../src/consts.ts";
-// @ts-expect-error this is fine
-import { db } from "../src/db.ts";
-import { Vibrant } from "node-vibrant/node";
-import * as fs from "node:fs";
-import * as path from "node:path";
-import sharp from "sharp";
+import { EXCLUDED_POKEMON_IDS } from '../src/consts.ts'
+import { prisma } from '../src/db.ts'
+import { Vibrant } from 'node-vibrant/node'
+import * as fs from 'node:fs'
+import * as path from 'node:path'
+import sharp from 'sharp'
 
-const generatedDataDir = path.resolve(process.cwd(), "src/generated");
+const generatedDataDir = path.resolve(process.cwd(), 'src/generated')
 
 async function generateData() {
-  await extractColors();
+  await extractColors()
 }
 
 async function extractColors() {
-  const imgDir = path.resolve(process.cwd(), "public/img/pokemon");
-  const outputPath = path.join(generatedDataDir, "pokemonColors.json");
+  const imgDir = path.resolve(process.cwd(), 'public/img/pokemon')
+  const outputPath = path.join(generatedDataDir, 'pokemonColors.json')
 
-  const allPokemon = await db.pokemon_v2_pokemon.findMany({
+  const allPokemon = await prisma.pokemon_v2_pokemon.findMany({
     where: {
       NOT: { id: { in: EXCLUDED_POKEMON_IDS } },
     },
-  });
+  })
 
   const colors = await Promise.all(
     allPokemon.map(async (pokemon) => {
       try {
-        const imgPath = path.join(imgDir, `${pokemon.name}.avif`);
+        const imgPath = path.join(imgDir, `${pokemon.name}.avif`)
 
         if (!fs.existsSync(imgPath)) {
-          return [pokemon.name, null];
+          return [pokemon.name, null]
         }
 
         const palette = await Vibrant.from(
           await sharp(imgPath).png().toBuffer(),
-        ).getPalette();
+        ).getPalette()
 
         return [
           pokemon.name,
@@ -46,19 +44,19 @@ async function extractColors() {
             // darkMuted: palette.DarkMuted?.hex,
             // muted: palette.Muted?.hex,
           },
-        ];
+        ]
       } catch {
-        return [pokemon.name, null];
+        return [pokemon.name, null]
       }
     }),
-  );
+  )
 
   await fs.promises.writeFile(
     outputPath,
     JSON.stringify(Object.fromEntries(colors), null, 2),
-  );
+  )
 
-  console.log("Colors extracted successfully!");
+  console.log('Colors extracted successfully!')
 }
 
-generateData();
+generateData()

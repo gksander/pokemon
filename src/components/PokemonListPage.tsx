@@ -1,49 +1,22 @@
-import { PokeCard } from "@/components/PokeCard";
-import { PokeListPagination } from "@/components/PokeListPagination";
-import { ENGLISH_LANG_ID, PAGE_SIZE } from "@/consts";
-import { db } from "@/db";
-import { Fragment, PropsWithChildren } from "react";
+import { PokeCard } from '@/components/PokeCard'
+import { PokeListPagination } from '@/components/PokeListPagination'
+import { getPokemonListData } from '@/utils/getPokemonListData'
+import { Fragment, PropsWithChildren } from 'react'
 
-type Props = { pageNum: number };
+type Props = {
+  species: Awaited<ReturnType<typeof getPokemonListData>>['species']
+  pageNum: number
+  numPages: number
+  totalPokemon: number
+}
 
-export async function PokemonListPage({
+export function PokemonListPage({
+  species,
   pageNum,
+  numPages,
+  totalPokemon,
   children,
 }: PropsWithChildren<Props>) {
-  const species = await db.pokemon_v2_pokemonspecies.findMany({
-    skip: (pageNum - 1) * PAGE_SIZE,
-    take: PAGE_SIZE,
-    include: {
-      pokemon_v2_pokemonspeciesname: {
-        where: {
-          language_id: ENGLISH_LANG_ID,
-        },
-      },
-
-      pokemon_v2_pokemon: {
-        include: {
-          pokemon_v2_pokemontype: {
-            include: {
-              pokemon_v2_type: {
-                select: {
-                  name: true,
-                  pokemon_v2_typename: {
-                    where: {
-                      language_id: ENGLISH_LANG_ID,
-                    },
-                  },
-                },
-              },
-            },
-          },
-        },
-      },
-    },
-  });
-
-  const numPokemon = await db.pokemon_v2_pokemonspecies.count();
-  const numPages = Math.ceil(numPokemon / PAGE_SIZE);
-
   return (
     <Fragment>
       {children}
@@ -52,7 +25,7 @@ export async function PokemonListPage({
         {species.map((s) => {
           const defaultPokemon =
             s.pokemon_v2_pokemon.find((p) => p.is_default) ??
-            s.pokemon_v2_pokemon[0]!;
+            s.pokemon_v2_pokemon[0]!
 
           return (
             <PokeCard
@@ -66,7 +39,7 @@ export async function PokemonListPage({
                 displayName: t.pokemon_v2_type!.pokemon_v2_typename[0].name,
               }))}
             />
-          );
+          )
         })}
       </div>
 
@@ -74,9 +47,9 @@ export async function PokemonListPage({
         <PokeListPagination
           currentPage={pageNum}
           numPages={numPages}
-          totalPokemon={numPokemon}
+          totalPokemon={totalPokemon}
         />
       </div>
     </Fragment>
-  );
+  )
 }

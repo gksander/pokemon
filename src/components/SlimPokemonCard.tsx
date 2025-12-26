@@ -1,20 +1,18 @@
-import { AppLink } from "@/components/AppLink";
-import { ImageWithFallback } from "@/components/ImageWithFallback";
-import { URLS } from "@/urls";
+import { ImageWithFallback } from '@/components/ImageWithFallback'
+import { Link } from '@tanstack/react-router'
 
 type Props = {
-  title: string;
-  pokemonName: string;
-  description?: string;
-};
+  title: string
+  pokemonName: string
+  description?: string
+}
 
 export function SlimPokemonCard({ title, pokemonName, description }: Props) {
   return (
-    <AppLink
+    <Link
       className="flex gap-2 items-center rounded drop-border-xs interactive p-2 h-16 bg-card-background"
-      href={URLS.pokemonDetail({
-        name: pokemonName,
-      })}
+      to="/pokemon/$pokemon"
+      params={{ pokemon: pokemonName }}
     >
       <ImageWithFallback
         src={`/img/pokemon/${pokemonName}.avif`}
@@ -29,6 +27,7 @@ export function SlimPokemonCard({ title, pokemonName, description }: Props) {
           </div>
         )}
       </div>
-    </AppLink>
-  );
+    </Link>
+  )
 }
+

@@ -30,3 +30,5 @@ export function CardBanner({
     <div className={cn(cardBannerVariants({ size, border }))}>{children}</div>
   );
 }
+
+

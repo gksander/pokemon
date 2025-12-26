@@ -116,3 +116,4 @@ const SUBTYPES_EXCLUDED_FROM_TAGS = [
   "Future",
   "Ancient",
 ];
+
