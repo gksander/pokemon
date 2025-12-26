@@ -5,7 +5,8 @@
   "scripts": {
     "dev": "yarn db:generate && vite dev --port 3000",
     "build": "vite build",
-    "preview": "vite preview",
+    "preview": "npm run build && vite preview",
+    "deploy": "npm run build && wrangler deploy",
     "test": "vitest run",
     "lint": "eslint",
     "format": "prettier",
@@ -80,6 +81,7 @@
     "typescript": "^5.7.2",
     "vite": "^7.1.7",
     "vitest": "^3.0.5",
-    "web-vitals": "^5.1.0"
+    "web-vitals": "^5.1.0",
+    "wrangler": "latest"
   }
 }
